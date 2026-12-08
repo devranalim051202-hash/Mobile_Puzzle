@@ -32,13 +32,12 @@ class Jigsaw {
   double get margin => _unit * 0.25;
 
   /// Tepsideki ve tahtadaki parçanın kapladığı alan (pay dahil).
-  Size get pieceSize =>
-      Size(cellWidth + margin * 2, cellHeight + margin * 2);
+  Size get pieceSize => Size(cellWidth + margin * 2, cellHeight + margin * 2);
 
   Offset center(int piece) => Offset(
-        (piece % cols + 0.5) * cellWidth,
-        (piece ~/ cols + 0.5) * cellHeight,
-      );
+    (piece % cols + 0.5) * cellWidth,
+    (piece ~/ cols + 0.5) * cellHeight,
+  );
 
   /// Parçanın (pay dahil) tahtadaki sol üst köşesi.
   Offset origin(int piece) =>
@@ -52,15 +51,13 @@ class Jigsaw {
 
   /// Kenar yönü: 1 dışarı çıkıntı, -1 içeri girinti, 0 düz.
   int top(int piece) => piece < cols ? 0 : -_horizontal[piece - cols];
-  int bottom(int piece) =>
-      piece ~/ cols == rows - 1 ? 0 : _horizontal[piece];
+  int bottom(int piece) => piece ~/ cols == rows - 1 ? 0 : _horizontal[piece];
   int left(int piece) =>
       piece % cols == 0 ? 0 : -_vertical[_verticalIndex(piece) - 1];
   int right(int piece) =>
       piece % cols == cols - 1 ? 0 : _vertical[_verticalIndex(piece)];
 
-  int _verticalIndex(int piece) =>
-      (piece ~/ cols) * (cols - 1) + piece % cols;
+  int _verticalIndex(int piece) => (piece ~/ cols) * (cols - 1) + piece % cols;
 
   /// Parçanın dış çizgisi, [origin] noktasına göre.
   Path path(int piece) {
@@ -101,8 +98,7 @@ class Jigsaw {
   /// [screenScale]: tahtanın bir biriminin ekranda kaç piksel olduğu.
   bool snaps(int piece, Offset dropped, double screenScale) {
     // Küçük parçalarda parmak payı bırak, ama komşu hücreye taşırma.
-    final tolerance =
-        min(max(_unit * 0.45, 18 / screenScale), _unit * 0.75);
+    final tolerance = min(max(_unit * 0.45, 18 / screenScale), _unit * 0.75);
     return (dropped - center(piece)).distance <= tolerance;
   }
 }

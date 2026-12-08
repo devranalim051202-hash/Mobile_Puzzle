@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yapboz/models/catalog.dart';
@@ -62,8 +62,8 @@ void main() {
     );
     final jigsaw = Jigsaw(puzzle.cols, puzzle.rows, seed: 0);
     final target = board.localToGlobal(jigsaw.center(piece));
-    final feedback = tester.widget<Draggable<int>>(tray).feedback
-        as CustomPaint;
+    final feedback =
+        tester.widget<Draggable<int>>(tray).feedback as CustomPaint;
     // Parça parmağın üstünde durduğu için parmak biraz aşağıya bırakılır.
     final finger = target + Offset(0, feedback.size.height / 2 + 16);
 

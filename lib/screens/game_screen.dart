@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/catalog.dart';
@@ -185,9 +185,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final image = _image;
-    final visible = _edgesOnly
-        ? _tray.where(_jigsaw.isEdge).toList()
-        : _tray;
+    final visible = _edgesOnly ? _tray.where(_jigsaw.isEdge).toList() : _tray;
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.puzzle.title, overflow: TextOverflow.ellipsis),
@@ -302,9 +300,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final size = _jigsaw.pieceSize;
     final thumbScale = 88 / max(size.width, size.height);
     Widget piecePaint(int piece, double scale) => CustomPaint(
-          size: size * scale,
-          painter: PiecePainter(image, _jigsaw, piece),
-        );
+      size: size * scale,
+      painter: PiecePainter(image, _jigsaw, piece),
+    );
 
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -327,10 +325,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 affinity: wide ? Axis.horizontal : Axis.vertical,
                 maxSimultaneousDrags: 1,
                 // Parça parmağın üstünde dursun, parmak altında kalmasın.
-                dragAnchorStrategy: (_, _, _) => Offset(
-                  feedbackSize.width / 2,
-                  feedbackSize.height + 16,
-                ),
+                dragAnchorStrategy: (_, _, _) =>
+                    Offset(feedbackSize.width / 2, feedbackSize.height + 16),
                 feedback: piecePaint(piece, _dragScale),
                 childWhenDragging: const SizedBox(),
                 child: ColoredBox(

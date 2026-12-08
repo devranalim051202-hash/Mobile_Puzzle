@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../models/catalog.dart';
@@ -31,7 +31,9 @@ class PuzzleImages {
     final canvas = Canvas(recorder);
     final w = width.toDouble();
     final h = height.toDouble();
-    final random = Random(puzzle.id.codeUnits.fold<int>(0, (a, b) => a * 31 + b));
+    final random = Random(
+      puzzle.id.codeUnits.fold<int>(0, (a, b) => a * 31 + b),
+    );
     final hue = random.nextDouble() * 360;
     Color shade(double offset, double s, double l) =>
         HSLColor.fromAHSL(1, (hue + offset) % 360, s, l).toColor();
@@ -39,11 +41,10 @@ class PuzzleImages {
     canvas.drawRect(
       Rect.fromLTWH(0, 0, w, h),
       Paint()
-        ..shader = ui.Gradient.linear(
-          Offset.zero,
-          Offset(0, h),
-          [shade(0, 0.7, 0.45), shade(60, 0.8, 0.8)],
-        ),
+        ..shader = ui.Gradient.linear(Offset.zero, Offset(0, h), [
+          shade(0, 0.7, 0.45),
+          shade(60, 0.8, 0.8),
+        ]),
     );
     canvas.drawCircle(
       Offset(w * (0.2 + random.nextDouble() * 0.6), h * 0.28),

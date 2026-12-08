@@ -1,0 +1,116 @@
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../models/catalog.dart';
+import '../services/audio.dart';
+import '../services/progress.dart';
+import '../services/puzzle_image.dart';
+import 'game_screen.dart';
+
+class PuzzleListScreen extends StatefulWidget {
+  const PuzzleListScreen({super.key, required this.difficulty});
+  final Difficulty difficulty;
+  @override
+  State<PuzzleListScreen> createState() => _PuzzleListScreenState();
+}
+
+class _PuzzleListScreenState extends State<PuzzleListScreen> {
+  Map<String, PuzzleProgress> _progress = {};
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final entries = await Future.wait(
+      puzzlesFor(widget.difficulty).map((p) async {
+        try {
+          return MapEntry(p.id, await ProgressStore.load(p.id));
+        } catch (_) {
+          return MapEntry(p.id, const PuzzleProgress());
+        }
+      }),
+    );
+    if (mounted) setState(() => _progress = Map.fromEntries(entries));
+  }
+
+  Future<void> _open(PuzzleInfo puzzle) async {
+    AppAudio.instance.playClick();
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => GameScreen(puzzle: puzzle)));
+    if (mounted) await _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('${widget.difficulty.label} yapbozlar')),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          for (final puzzle in puzzlesFor(widget.difficulty))
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _open(puzzle),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 88,
+                        height: 72,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: FutureBuilder<ui.Image>(
+                            future: PuzzleImages.load(puzzle),
+                            builder: (context, snapshot) => snapshot.hasData
+                                ? RawImage(
+                                    image: snapshot.data,
+                                    fit: BoxFit.cover,
+                                  )
+                                : const ColoredBox(
+                                    color: Color(0xFFEADDFB),
+                                    child: Icon(Icons.landscape_rounded),
+                                  ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              puzzle.title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            Text('${puzzle.pieceCount} parça'),
+                            if (_progress[puzzle.id]?.completed ?? false)
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                semanticLabel: 'Tamamlandı',
+                              )
+                            else
+                              Text(
+                                _progress.containsKey(puzzle.id)
+                                    ? '%${((_progress[puzzle.id]!.placed.length / puzzle.pieceCount) * 100).clamp(0, 100).round()}'
+                                    : 'Yükleniyor…',
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+}
