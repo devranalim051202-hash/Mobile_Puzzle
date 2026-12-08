@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/audio.dart';
+import 'credits_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -29,6 +30,19 @@ class SettingsScreen extends StatelessWidget {
                 audio.sfxVolume,
                 audio.setSfxOn,
                 audio.setSfxVolume,
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.photo_library_outlined),
+                  title: const Text('Fotoğraf kaynakları'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const CreditsScreen(),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
