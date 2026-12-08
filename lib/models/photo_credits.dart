@@ -95,10 +95,10 @@ const List<PhotoCredit> photoCredits = [
   ),
   PhotoCredit(
     'Pamukkale',
-    'Bernard Gagnon',
+    'Antoine Taveneaux',
     'CC BY-SA 3.0',
     'https://creativecommons.org/licenses/by-sa/3.0/',
-    'https://commons.wikimedia.org/wiki/File:Pamukkale_01.jpg',
+    'https://commons.wikimedia.org/wiki/File:Pamukkale_30.jpg',
   ),
   PhotoCredit(
     'Machu Picchu',
@@ -116,9 +116,9 @@ const List<PhotoCredit> photoCredits = [
   ),
   PhotoCredit(
     'Dubai',
-    'Timothy A. Gonsalves',
-    'CC BY-SA 4.0',
-    'https://creativecommons.org/licenses/by-sa/4.0/',
-    'https://commons.wikimedia.org/wiki/File:Jaddaf_Skyline_View_Dubai_Jul23_A7C_05226.jpg',
+    'Tim Reckmann',
+    'CC BY 2.0',
+    'https://creativecommons.org/licenses/by/2.0/',
+    'https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_(18241030269).jpg',
   ),
 ];
