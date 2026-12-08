@@ -11,24 +11,40 @@ class PuzzleImages {
   static const int width = 1600;
   static const int height = 1200;
 
-  static final Map<String, Future<ui.Image>> _cache = {};
+  static final Map<String, Future<ui.Image>> _thumbnails = {};
+  static String? _lastId;
+  static Future<ui.Image>? _last;
 
-  static Future<ui.Image> load(PuzzleInfo puzzle) =>
-      _cache.putIfAbsent(puzzle.id, () => _load(puzzle));
+  /// Oyun için tam boy resim.
+  static Future<ui.Image> load(PuzzleInfo puzzle) {
+    if (_lastId != puzzle.id) {
+      _lastId = puzzle.id;
+      _last = _load(puzzle, width);
+    }
+    return _last!;
+  }
 
-  static Future<ui.Image> _load(PuzzleInfo puzzle) async {
+  /// Listede gösterilen küçük resim (az bellek kullanır).
+  static Future<ui.Image> thumbnail(PuzzleInfo puzzle) =>
+      _thumbnails.putIfAbsent(puzzle.id, () => _load(puzzle, 240));
+
+  static Future<ui.Image> _load(PuzzleInfo puzzle, int targetWidth) async {
     try {
       final data = await rootBundle.load(puzzle.imageAsset);
-      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final codec = await ui.instantiateImageCodec(
+        data.buffer.asUint8List(),
+        targetWidth: targetWidth,
+      );
       return (await codec.getNextFrame()).image;
     } catch (_) {
-      return _placeholder(puzzle);
+      return _placeholder(puzzle, targetWidth);
     }
   }
 
-  static Future<ui.Image> _placeholder(PuzzleInfo puzzle) {
+  static Future<ui.Image> _placeholder(PuzzleInfo puzzle, int targetWidth) {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
+    canvas.scale(targetWidth / width);
     final w = width.toDouble();
     final h = height.toDouble();
     final random = Random(
@@ -88,6 +104,9 @@ class PuzzleImages {
     )..layout(maxWidth: w);
     title.paint(canvas, Offset((w - title.width) / 2, h * 0.45));
 
-    return recorder.endRecording().toImage(width, height);
+    return recorder.endRecording().toImage(
+      targetWidth,
+      targetWidth * height ~/ width,
+    );
   }
 }

@@ -60,7 +60,11 @@ class Jigsaw {
   int _verticalIndex(int piece) => (piece ~/ cols) * (cols - 1) + piece % cols;
 
   /// Parçanın dış çizgisi, [origin] noktasına göre.
-  Path path(int piece) {
+  Path path(int piece) => _paths[piece] ??= _buildPath(piece);
+
+  final Map<int, Path> _paths = {};
+
+  Path _buildPath(int piece) {
     final a = Offset(margin, margin);
     final b = a + Offset(cellWidth, 0);
     final c = a + Offset(cellWidth, cellHeight);

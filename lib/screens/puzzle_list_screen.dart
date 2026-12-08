@@ -66,7 +66,7 @@ class _PuzzleListScreenState extends State<PuzzleListScreen> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: FutureBuilder<ui.Image>(
-                            future: PuzzleImages.load(puzzle),
+                            future: PuzzleImages.thumbnail(puzzle),
                             builder: (context, snapshot) => snapshot.hasData
                                 ? RawImage(
                                     image: snapshot.data,

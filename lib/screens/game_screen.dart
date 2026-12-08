@@ -30,6 +30,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     seed: widget.puzzle.id.codeUnits.fold<int>(0, (a, b) => a * 31 + b),
   );
   final _boardKey = GlobalKey();
+  final _viewportKey = GlobalKey();
   final _zoom = TransformationController();
   final _placed = <int>{};
 
@@ -104,9 +105,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     final box = _boardKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
     final size = _jigsaw.pieceSize * _dragScale;
-    final dropped = box.globalToLocal(
-      details.offset + Offset(size.width / 2, size.height / 2),
-    );
+    final center = details.offset + Offset(size.width / 2, size.height / 2);
+    // Yakınlaştırılmış tahtanın şeridin arkasında kalan kısmı sayılmaz.
+    final viewport =
+        _viewportKey.currentContext?.findRenderObject() as RenderBox?;
+    if (viewport == null ||
+        !viewport.size.contains(viewport.globalToLocal(center))) {
+      return;
+    }
+    final dropped = box.globalToLocal(center);
     if (_jigsaw.snaps(details.data, dropped, _screenScale)) {
       _place(details.data);
     }
@@ -250,6 +257,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               ),
             ),
             Expanded(
+              key: _viewportKey,
               child: InteractiveViewer(
                 transformationController: _zoom,
                 maxScale: 8,

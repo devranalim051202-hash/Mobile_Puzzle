@@ -65,12 +65,13 @@ class BoardPainter extends CustomPainter {
     required this.jigsaw,
     required this.placed,
     required this.showGuide,
-  });
+  }) : placedCount = placed.length;
 
   final ui.Image image;
   final Jigsaw jigsaw;
   final Set<int> placed;
   final bool showGuide;
+  final int placedCount;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -101,7 +102,11 @@ class BoardPainter extends CustomPainter {
     }
   }
 
-  // placed kümesi yerinde değiştiği için her yeniden kurulumda çiz.
+  // placed kümesi yerinde değiştiği için eleman sayısı karşılaştırılır.
+  // Böylece sayaç her saniye ilerlerken tahta yeniden çizilmez.
   @override
-  bool shouldRepaint(BoardPainter old) => true;
+  bool shouldRepaint(BoardPainter old) =>
+      old.placedCount != placedCount ||
+      old.showGuide != showGuide ||
+      old.image != image;
 }
