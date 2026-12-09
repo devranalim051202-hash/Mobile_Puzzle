@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/audio.dart';
+import '../theme.dart';
 import 'credits_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -8,44 +9,42 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final audio = AppAudio.instance;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ayarlar')),
-      body: SafeArea(
-        child: ListenableBuilder(
-          listenable: audio,
-          builder: (context, _) => ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              _section(
-                'Müzik',
-                audio.musicOn,
-                audio.musicVolume,
-                audio.setMusicOn,
-                audio.setMusicVolume,
-              ),
-              const SizedBox(height: 16),
-              _section(
-                'Ses efektleri',
-                audio.sfxOn,
-                audio.sfxVolume,
-                audio.setSfxOn,
-                audio.setSfxVolume,
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.photo_library_outlined),
-                  title: const Text('Fotoğraf kaynakları'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const CreditsScreen(),
-                    ),
+    return WarmScaffold(
+      title: 'Ayarlar',
+      body: ListenableBuilder(
+        listenable: audio,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _section(
+              'Müzik',
+              audio.musicOn,
+              audio.musicVolume,
+              audio.setMusicOn,
+              audio.setMusicVolume,
+            ),
+            const SizedBox(height: 16),
+            _section(
+              'Ses efektleri',
+              audio.sfxOn,
+              audio.sfxVolume,
+              audio.setSfxOn,
+              audio.setSfxVolume,
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text('Fotoğraf kaynakları'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CreditsScreen(),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

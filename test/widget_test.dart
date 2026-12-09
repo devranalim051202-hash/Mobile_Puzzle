@@ -46,8 +46,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(const MyApp());
-      await tester.ensureVisible(find.text('Ayarlar'));
-      await tester.tap(find.text('Ayarlar'));
+      await tester.tap(find.byTooltip('Ayarlar'));
       await tester.pumpAndSettle();
       expect(find.text('Müzik'), findsOneWidget);
       await tester.tap(find.byType(Switch).first);

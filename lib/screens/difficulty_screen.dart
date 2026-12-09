@@ -8,20 +8,22 @@ import 'puzzle_list_screen.dart';
 class DifficultyScreen extends StatelessWidget {
   const DifficultyScreen({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Zorluk seç')),
+  Widget build(BuildContext context) => WarmScaffold(
+    title: 'Zorluk seç',
     body: MenuBody(
       children: [
         for (final difficulty in Difficulty.values)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: FilledButton.tonal(
+            child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: const [
-                  Color(0xFFD3F3DE),
-                  Color(0xFFFFE6B3),
-                  Color(0xFFEADDFB),
+                  Color(0xFF8FD6A4),
+                  Color(0xFFFFB74D),
+                  Color(0xFFC9B2F0),
                 ][difficulty.index],
+                foregroundColor: const Color(0xFF2A1C12),
+                elevation: 6,
               ),
               onPressed: () {
                 AppAudio.instance.playClick();
@@ -37,7 +39,10 @@ class DifficultyScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     difficulty.description,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),

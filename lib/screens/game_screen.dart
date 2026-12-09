@@ -313,7 +313,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
 
     return ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      color: const Color(0xFF1F150E),
       child: ListView.builder(
         scrollDirection: wide ? Axis.vertical : Axis.horizontal,
         padding: const EdgeInsets.all(8),

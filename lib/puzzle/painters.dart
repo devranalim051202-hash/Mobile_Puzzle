@@ -76,19 +76,19 @@ class BoardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final board = Offset.zero & Jigsaw.boardSize;
-    canvas.drawRect(board, Paint()..color = const Color(0xFFECEAF6));
+    canvas.drawRect(board, Paint()..color = const Color(0xFF4A3524));
     if (showGuide) {
       _drawImage(
         canvas,
         image,
         board,
-        Paint()..color = const Color(0x40000000),
+        Paint()..color = const Color(0x5C000000),
       );
     }
     final slot = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = const Color(0x33352F66);
+      ..color = const Color(0x40FFFFFF);
     for (var piece = 0; piece < jigsaw.count; piece++) {
       final origin = jigsaw.origin(piece);
       canvas.save();
