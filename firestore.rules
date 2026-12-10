@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Herkes yalnızca kendi yapboz ilerlemesini okur ve yazar.
+    match /users/{uid}/progress/{puzzleId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && validProgress(request.resource.data);
+      // Silme kapalı: "tamamlandı" bilgisi bölüm kilitleri için gerekli.
+      allow delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+
+  function validProgress(data) {
+    return data.keys().hasOnly(['placed', 'seconds', 'completed', 'updatedAt'])
+      && (!('placed' in data) || (data.placed is list && data.placed.size() <= 500))
+      && (!('seconds' in data) || (data.seconds is int && data.seconds >= 0))
+      && (!('completed' in data) || data.completed is bool)
+      && (!('updatedAt' in data) || data.updatedAt is timestamp);
+  }
+}
