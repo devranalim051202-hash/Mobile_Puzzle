@@ -34,6 +34,21 @@ void main() {
     }
   });
 
+  test('accepts fenced JSON and loose difficulty case', () {
+    final s = PuzzleSuggestion.parse(
+      '```json\n{"title":"Kule","difficulty":" Zor ","reason":"Ayrıntılı."}\n```',
+    );
+    expect(s?.pieces, 500);
+    expect(s?.title, 'Kule');
+  });
+
+  test('does not split an emoji when clipping', () {
+    final s = PuzzleSuggestion.parse(
+      '{"title":"${'a' * 59}😀b","difficulty":"orta","reason":"x"}',
+    )!;
+    expect(s.title, 'a' * 59);
+  });
+
   test('clips long title and reason', () {
     final s = PuzzleSuggestion.parse(
       '{"title":"${'a' * 80}","difficulty":"zor","reason":"${'b' * 300}"}',

@@ -24,9 +24,14 @@ class PuzzleSuggestion {
   /// Modelin JSON cevabını çözer; eksik ya da geçersizse null döner.
   static PuzzleSuggestion? parse(String? text) {
     if (text == null) return null;
+    // Model bazen JSON'u ```json ... ``` bloğuna sarar.
+    final body = text
+        .trim()
+        .replaceFirst(RegExp(r'^```(?:json)?\s*'), '')
+        .replaceFirst(RegExp(r'\s*```$'), '');
     final Object? data;
     try {
-      data = jsonDecode(text);
+      data = jsonDecode(body);
     } on FormatException {
       return null;
     }
@@ -35,7 +40,9 @@ class PuzzleSuggestion {
     final difficulty = data['difficulty'];
     final reason = data['reason'];
     if (title is! String || reason is! String) return null;
-    final pieces = switch (difficulty) {
+    final pieces = switch (difficulty is String
+        ? difficulty.trim().toLowerCase()
+        : null) {
       'kolay' => 32,
       'orta' => 100,
       'zor' => 500,
@@ -47,12 +54,19 @@ class PuzzleSuggestion {
       return null;
     }
     return PuzzleSuggestion(
-      title: cleanTitle.length > 60 ? cleanTitle.substring(0, 60) : cleanTitle,
+      title: _clip(cleanTitle, 60),
       pieces: pieces,
-      reason: cleanReason.length > 200
-          ? cleanReason.substring(0, 200)
-          : cleanReason,
+      reason: _clip(cleanReason, 200),
     );
+  }
+
+  /// En fazla [max] kod birimi; emoji gibi çiftleri ortadan bölmez.
+  static String _clip(String s, int max) {
+    if (s.length <= max) return s;
+    var end = max;
+    final last = s.codeUnitAt(end - 1);
+    if (last >= 0xD800 && last <= 0xDBFF) end--;
+    return s.substring(0, end).trimRight();
   }
 }
 
@@ -68,6 +82,7 @@ abstract class PuzzleSuggester {
 class GeminiPuzzleSuggester implements PuzzleSuggester {
   static const model = 'gemini-3.8-flash';
   static const timeout = Duration(seconds: 20);
+  static const maxBytes = 7 * 1024 * 1024;
 
   static const _prompt =
       'Bu fotoğraf bir yapboza dönüştürülecek. Türkçe cevap ver.\n'
@@ -116,6 +131,9 @@ class GeminiPuzzleSuggester implements PuzzleSuggester {
 
   @override
   Future<PuzzleSuggestion?> suggest(Uint8List jpegBytes) async {
+    // Satır içi veri sınırının (~20 MB, base64 ile büyür) çok altında kal;
+    // daha büyük görselde öneri yerine elle seçime düşülür.
+    if (jpegBytes.length > maxBytes) return null;
     final response = await _gemini
         .generateContent([
           Content.multi([

@@ -63,7 +63,8 @@ class _CreatePuzzleScreenState extends State<CreatePuzzleScreen> {
       _suggesting = false;
       _suggestion = suggestion;
       _suggestionFailed = suggestion == null;
-      if (suggestion != null) {
+      // Kaydedilirken gelen öneri, gönderilmiş alanları değiştirmesin.
+      if (suggestion != null && !_saving) {
         if (!_piecesEdited) _pieces = suggestion.pieces;
         if (_title.text == 'Yapbozum' || _title.text == _uneditedAiTitle) {
           _title.text = suggestion.title;
