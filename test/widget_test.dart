@@ -8,6 +8,8 @@ import 'package:yapboz/screens/puzzle_list_screen.dart';
 import 'package:yapboz/services/audio.dart';
 import 'package:yapboz/services/progress.dart';
 
+import 'fake_auth.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -22,7 +24,9 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(const MyApp());
+        final auth = FakeAuthService(signedIn: true);
+        addTearDown(auth.dispose);
+        await tester.pumpWidget(MyApp(auth: auth));
         await tester.ensureVisible(find.text('Oyna'));
         await tester.tap(find.text('Oyna'));
         await tester.pumpAndSettle();
@@ -45,7 +49,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const MyApp());
+      final auth = FakeAuthService(signedIn: true);
+      addTearDown(auth.dispose);
+      await tester.pumpWidget(MyApp(auth: auth));
       await tester.tap(find.byTooltip('Ayarlar'));
       await tester.pumpAndSettle();
       expect(find.text('Müzik'), findsOneWidget);
@@ -68,7 +74,9 @@ void main() {
       Set.of(List.generate(13, (i) => i)),
       10,
     );
-    await tester.pumpWidget(const MyApp());
+    final auth = FakeAuthService(signedIn: true);
+    addTearDown(auth.dispose);
+    await tester.pumpWidget(MyApp(auth: auth));
     await tester.tap(find.text('Oyna'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kolay'));

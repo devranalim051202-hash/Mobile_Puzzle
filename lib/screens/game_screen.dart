@@ -39,6 +39,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   Timer? _timer;
   int _seconds = 0;
   bool _active = true;
+  bool _disposing = false;
   bool _edgesOnly = false;
   late bool _showGuide = widget.puzzle.difficulty == Difficulty.easy;
 
@@ -56,7 +57,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Future<void> _start() async {
     final image = await PuzzleImages.load(widget.puzzle);
-    final progress = await ProgressStore.load(widget.puzzle.id);
+    PuzzleProgress progress;
+    try {
+      progress = await ProgressStore.load(widget.puzzle.id);
+    } catch (_) {
+      // Kayıt okunamazsa oyun baştan açılır; ekran yükleniyorda kalmaz.
+      progress = const PuzzleProgress();
+    }
     if (!mounted) return;
     setState(() {
       _image = image;
@@ -81,14 +88,51 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     if (!_active) _save();
   }
 
-  void _save() {
+  Future<void> _save({bool showErrors = true}) async {
     if (_image == null || _finished) return;
-    ProgressStore.save(widget.puzzle.id, {..._placed}, _seconds);
+    final repository = ProgressStore.repository;
+    final id = widget.puzzle.id;
+    final placed = {..._placed};
+    final seconds = _seconds;
+    await _writeProgress(
+      () => repository.save(id, placed, seconds),
+      showErrors: showErrors,
+    );
+  }
+
+  Future<void> _writeProgress(
+    Future<void> Function() write, {
+    bool showErrors = true,
+    Future<void> Function()? onSaved,
+  }) async {
+    try {
+      await write();
+    } catch (_) {
+      if (!showErrors || !mounted || _disposing) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: const Text('İlerleme kaydedilemedi.'),
+            action: SnackBarAction(
+              label: 'Tekrar dene',
+              onPressed: () {
+                if (!mounted || _disposing) return;
+                unawaited(_writeProgress(write, onSaved: onSaved));
+              },
+            ),
+          ),
+        );
+      return;
+    }
+    if (mounted && !_disposing && onSaved != null) await onSaved();
   }
 
   @override
   void dispose() {
-    _save();
+    _disposing = true;
+    unawaited(_save(showErrors: false));
     _timer?.cancel();
     _zoom.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -136,8 +180,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Future<void> _win() async {
     AppAudio.instance.playWin();
-    await ProgressStore.markCompleted(widget.puzzle.id);
-    await ProgressStore.reset(widget.puzzle.id);
+    final repository = ProgressStore.repository;
+    final id = widget.puzzle.id;
+    // Beklenmez: Firestore çevrimdışıyken yazma sunucuya ulaşınca biter,
+    // ama yerel önbelleğe hemen yazılır. Tebrik penceresi bunu beklememeli.
+    unawaited(
+      // İki yazma birlikte başlar ki çevrimdışıyken sıfırlama da önbelleğe
+      // hemen işlensin ("Tekrar oyna" eski parçaları görmesin).
+      _writeProgress(
+        () => Future.wait([repository.markCompleted(id), repository.reset(id)]),
+      ),
+    );
+    await _showWinDialog();
+  }
+
+  Future<void> _showWinDialog() async {
     if (!mounted) return;
     final again = await showDialog<bool>(
       context: context,

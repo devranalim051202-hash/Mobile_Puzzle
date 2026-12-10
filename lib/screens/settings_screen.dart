@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/audio.dart';
 import '../theme.dart';
+import 'auth_gate.dart';
 import 'credits_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -42,6 +43,18 @@ class SettingsScreen extends StatelessWidget {
                     builder: (_) => const CreditsScreen(),
                   ),
                 ),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.logout),
+                title: const Text('Çıkış yap'),
+                onTap: () async {
+                  await AuthScope.of(context).signOut();
+                  if (context.mounted) {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  }
+                },
               ),
             ),
           ],

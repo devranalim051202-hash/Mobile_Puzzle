@@ -10,7 +10,34 @@ enum Difficulty {
 }
 
 class PuzzleInfo {
-  const PuzzleInfo(this.id, this.title, this.difficulty, this.cols, this.rows);
+  const PuzzleInfo(
+    this.id,
+    this.title,
+    this.difficulty,
+    this.cols,
+    this.rows, {
+    this.imagePath,
+  });
+
+  /// Kullanıcının kendi görselinden oluşturulan yapboz.
+  /// [pieces] 32, 100 ya da 500 olmalıdır (bkz. [personalPieceCounts]).
+  factory PuzzleInfo.personal({
+    required String id,
+    required String title,
+    required int pieces,
+    required String imagePath,
+  }) {
+    final grid = personalPieceCounts[pieces];
+    if (grid == null) throw ArgumentError.value(pieces, 'pieces');
+    return PuzzleInfo(
+      id,
+      title,
+      grid.difficulty,
+      grid.cols,
+      grid.rows,
+      imagePath: imagePath,
+    );
+  }
 
   final String id;
   final String title;
@@ -20,7 +47,19 @@ class PuzzleInfo {
 
   int get pieceCount => cols * rows;
   String get imageAsset => 'assets/images/$id.jpg';
+
+  /// Kişisel yapbozlarda görselin telefondaki yolu; hazır yapbozlarda null.
+  final String? imagePath;
+  bool get isPersonal => imagePath != null;
 }
+
+/// Kişisel yapbozların parça seçenekleri (rapor 3.5): parça sayısı -> ızgara.
+const Map<int, ({Difficulty difficulty, int cols, int rows})>
+personalPieceCounts = {
+  32: (difficulty: Difficulty.easy, cols: 8, rows: 4),
+  100: (difficulty: Difficulty.medium, cols: 10, rows: 10),
+  500: (difficulty: Difficulty.hard, cols: 25, rows: 20),
+};
 
 /// Parça sayısını değiştirmek için sütun x satır değerlerini değiştirmek yeterli.
 const List<PuzzleInfo> puzzleCatalog = [
