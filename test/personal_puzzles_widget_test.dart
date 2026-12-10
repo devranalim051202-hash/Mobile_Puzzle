@@ -7,6 +7,7 @@ import 'package:yapboz/screens/create_puzzle_screen.dart';
 import 'package:yapboz/screens/difficulty_screen.dart';
 import 'package:yapboz/screens/game_screen.dart';
 import 'package:yapboz/screens/my_puzzles_screen.dart';
+import 'package:yapboz/services/ai_suggestion.dart';
 import 'package:yapboz/services/personal_images.dart';
 import 'package:yapboz/services/personal_puzzles.dart';
 import 'package:yapboz/services/progress.dart';
@@ -14,15 +15,19 @@ import 'package:yapboz/services/puzzle_image.dart';
 import 'package:yapboz/theme.dart';
 
 import 'fake_personal_images.dart';
+import 'fake_suggester.dart';
 
 void main() {
   late PersonalImageService oldImages;
   late PersonalPuzzleRepository oldRepository;
   late ProgressRepository oldProgress;
   late FakePersonalImageService images;
+  late PuzzleSuggester oldSuggester;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    oldSuggester = PuzzleSuggester.instance;
+    PuzzleSuggester.instance = FakePuzzleSuggester();
     oldImages = PersonalImageService.instance;
     oldRepository = PersonalPuzzleStore.repository;
     oldProgress = ProgressStore.repository;
@@ -34,6 +39,7 @@ void main() {
     ProgressStore.repository = LocalProgressRepository();
   });
   tearDown(() async {
+    PuzzleSuggester.instance = oldSuggester;
     for (final p in await PersonalPuzzleStore.repository.list()) {
       PuzzleImages.forget(p.id);
     }

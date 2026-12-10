@@ -9,9 +9,18 @@ class FakePersonalImageService implements PersonalImageService {
   bool cancel = false;
   bool failSave = false;
 
+  /// Tamamlanan seçim sayısı; testler okumanın bittiğini buradan anlar.
+  int picks = 0;
+
   @override
-  Future<Uint8List?> pickFromGallery() async =>
-      cancel ? null : File('assets/images/kapadokya.jpg').readAsBytes();
+  Future<Uint8List?> pickFromGallery() async {
+    final bytes = cancel
+        ? null
+        : await File('assets/images/kapadokya.jpg').readAsBytes();
+    picks++;
+    return bytes;
+  }
+
   @override
   Future<String> imagesDir() async => directory.path;
   @override
