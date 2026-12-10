@@ -20,6 +20,7 @@ class DevicePersonalImageService implements PersonalImageService {
     final image = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: 2048,
+      maxHeight: 2048,
       imageQuality: 90,
     );
     return image?.readAsBytes();

@@ -42,6 +42,10 @@ class PersonalPuzzle {
     'createdAt': createdAt.millisecondsSinceEpoch,
   };
 
+  /// Yalnızca düz dosya adı; klasör ayracı ya da '..' kabul edilmez.
+  static final _safeFileName = RegExp(r'^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}$');
+  static const _maxEpochMs = 8640000000000000;
+
   /// Bozuk ya da eksik kayıt için null döner.
   static PersonalPuzzle? fromJson(Map<String, Object?> json) {
     final id = json['id'];
@@ -53,7 +57,8 @@ class PersonalPuzzle {
         title is! String ||
         pieces is! int ||
         !personalPieceCounts.containsKey(pieces) ||
-        imageFile is! String) {
+        imageFile is! String ||
+        !_safeFileName.hasMatch(imageFile)) {
       return null;
     }
     return PersonalPuzzle(
@@ -61,7 +66,7 @@ class PersonalPuzzle {
       title: title,
       pieces: pieces,
       imageFile: imageFile,
-      createdAt: createdAt is int
+      createdAt: createdAt is int && createdAt.abs() < _maxEpochMs
           ? DateTime.fromMillisecondsSinceEpoch(createdAt)
           : DateTime.fromMillisecondsSinceEpoch(0),
     );

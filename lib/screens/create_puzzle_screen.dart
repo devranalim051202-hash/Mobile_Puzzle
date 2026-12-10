@@ -41,10 +41,18 @@ class _CreatePuzzleScreenState extends State<CreatePuzzleScreen> {
     });
     final repository = PersonalPuzzleStore.repository;
     final messenger = ScaffoldMessenger.of(context);
+    final images = PersonalImageService.instance;
+    String? file;
+    // Kayıt yazılamazsa görsel dosyası telefonda sahipsiz kalmasın.
+    void discardImage() {
+      final saved = file;
+      if (saved != null) unawaited(images.delete(saved).catchError((_) {}));
+    }
+
     try {
       final now = DateTime.now();
       final id = 'kisisel_${now.millisecondsSinceEpoch}';
-      final file = await PersonalImageService.instance.save(id, _image!);
+      file = await images.save(id, _image!);
       final write = repository.add(
         PersonalPuzzle(
           id: id,
@@ -57,6 +65,7 @@ class _CreatePuzzleScreenState extends State<CreatePuzzleScreen> {
       if (repository is FirestorePersonalPuzzleRepository) {
         unawaited(
           write.catchError((Object _) {
+            discardImage();
             if (messenger.mounted) {
               messenger.showSnackBar(
                 const SnackBar(content: Text('Kaydedilemedi.')),
@@ -69,6 +78,7 @@ class _CreatePuzzleScreenState extends State<CreatePuzzleScreen> {
       }
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
+      discardImage();
       if (mounted) {
         setState(() {
           _error = 'Kaydedilemedi.';
@@ -94,7 +104,7 @@ class _CreatePuzzleScreenState extends State<CreatePuzzleScreen> {
             const SizedBox(height: 16),
             AspectRatio(
               aspectRatio: 4 / 3,
-              child: Image.memory(_image!, fit: BoxFit.cover),
+              child: Image.memory(_image!, fit: BoxFit.cover, cacheWidth: 1024),
             ),
           ],
           const SizedBox(height: 16),

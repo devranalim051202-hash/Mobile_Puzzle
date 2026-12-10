@@ -22,7 +22,10 @@ service cloud.firestore {
         && request.resource.data.title.size() <= 60
         && request.resource.data.pieces in [32, 100, 500]
         && request.resource.data.imageFile is string
-        && request.resource.data.createdAt is int;
+        && request.resource.data.imageFile.matches('^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,99}$')
+        && request.resource.data.createdAt is int
+        && request.resource.data.createdAt >= 0
+        && request.resource.data.createdAt < 8640000000000000;
     }
     match /{document=**} {
       allow read, write: if false;

@@ -61,6 +61,17 @@ void main() {
       ...puzzle('bad-pieces', 2).toJson(),
       'pieces': 99,
     });
-    expect((await repo.list()).map((p) => p.id), ['valid']);
+    await db.doc('users/alice/puzzles/bad-path').set({
+      ...puzzle('bad-path', 3).toJson(),
+      'imageFile': '../baska.jpg',
+    });
+    await db.doc('users/alice/puzzles/bad-time').set({
+      ...puzzle('bad-time', 4).toJson(),
+      'createdAt': 9000000000000000,
+    });
+    final ids = (await repo.list()).map((p) => p.id).toSet();
+    expect(ids, {'valid', 'bad-time'});
+    // Geçersiz tarih listeyi çökertmez, en eskiye düşer.
+    expect((await repo.list()).last.id, 'bad-time');
   });
 }
