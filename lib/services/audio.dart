@@ -79,7 +79,7 @@ class AppAudio extends ChangeNotifier with WidgetsBindingObserver {
           await _music?.pause();
           return;
         }
-        final player = _music ??= AudioPlayer();
+        final player = _music ??= (AudioPlayer()..positionUpdater = null);
         await player.setReleaseMode(ReleaseMode.loop);
         await player.setVolume(musicVolume);
         if (!_musicLoaded) {
@@ -161,7 +161,7 @@ class AppAudio extends ChangeNotifier with WidgetsBindingObserver {
     if (!sfxOn || !_foreground) return;
     unawaited(
       _safe(() async {
-        final player = _effects ??= AudioPlayer();
+        final player = _effects ??= (AudioPlayer()..positionUpdater = null);
         await player.play(AssetSource('sounds/$name.wav'), volume: sfxVolume);
       }),
     );
