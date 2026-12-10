@@ -5,6 +5,7 @@ import 'firebase_options.dart';
 import 'screens/auth_gate.dart';
 import 'services/audio.dart';
 import 'services/auth.dart';
+import 'services/firestore_progress.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -18,7 +19,12 @@ Future<void> main() async {
     runApp(SetupErrorApp(message: '$e'));
     return;
   }
-  runApp(MyApp(auth: FirebaseAuthService()));
+  runApp(
+    MyApp(
+      auth: FirebaseAuthService(),
+      progressFor: (user) => FirestoreProgressRepository(user.uid),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
