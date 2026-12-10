@@ -1,22 +1,64 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/home_screen.dart';
+import 'firebase_options.dart';
+import 'screens/auth_gate.dart';
 import 'services/audio.dart';
+import 'services/auth.dart';
 import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppAudio.instance.init();
-  runApp(const MyApp());
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    runApp(SetupErrorApp(message: '$e'));
+    return;
+  }
+  runApp(MyApp(auth: FirebaseAuthService()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.auth});
+
+  /// Giriş servisi. Testlerde sahte bir servis verilir.
+  final AuthService auth;
+
+  @override
+  Widget build(BuildContext context) => AuthScope(
+    auth: auth,
+    child: MaterialApp(
+      title: 'Yapboz',
+      debugShowCheckedModeBanner: false,
+      theme: appTheme,
+      home: AuthGate(auth: auth),
+    ),
+  );
+}
+
+/// Firebase başlatılamazsa (ör. henüz yapılandırılmadıysa) gösterilir.
+class SetupErrorApp extends StatelessWidget {
+  const SetupErrorApp({super.key, required this.message});
+  final String message;
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Yapboz',
     debugShowCheckedModeBanner: false,
     theme: appTheme,
-    home: const HomeScreen(),
+    home: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'Uygulama başlatılamadı.\n\n$message',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
