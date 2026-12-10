@@ -71,9 +71,11 @@ void main() {
     await tester.tap(find.text('Kolay'));
     await tester.pumpAndSettle();
     expect(find.text('Kilitli'), findsNWidgets(4));
+    expect(find.text("Kapadokya'yı bitir, açılsın"), findsOneWidget);
     await tester.tap(find.text('Santorini'));
     await tester.pump();
-    expect(find.text('Önce Kapadokya yapbozunu bitir.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text("Kapadokya'yı bitir, açılsın"), findsOneWidget);
     expect(find.byType(GameScreen), findsNothing);
 
     await ProgressStore.markCompleted('kapadokya');
@@ -82,11 +84,44 @@ void main() {
     await tester.tap(find.text('Kolay'));
     await tester.pumpAndSettle();
     expect(find.text('Kilitli'), findsNWidgets(3));
+    expect(find.text("Santorini'yi bitir, açılsın"), findsOneWidget);
     await tester.tap(find.text('Santorini'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(GameScreen), findsOneWidget);
   });
+
+  for (final size in [const Size(320, 568), const Size(568, 320)]) {
+    testWidgets('Puzzle list distinguishes card states cleanly at $size', (
+      tester,
+    ) async {
+      await ProgressStore.markCompleted('kapadokya');
+      await ProgressStore.save(
+        'santorini',
+        Set.of(List.generate(10, (i) => i)),
+        25,
+      );
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(const MyApp());
+      await tester.tap(find.text('Oyna'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kolay'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tamamlandı'), findsOneWidget);
+      expect(find.text('Devam et'), findsOneWidget);
+      expect(find.text('%31'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsAtLeastNWidgets(2));
+      await tester.scrollUntilVisible(
+        find.text("Santorini'yi bitir, açılsın"),
+        100,
+      );
+      expect(find.text("Santorini'yi bitir, açılsın"), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('Progress refreshes after returning from game', (tester) async {
     await ProgressStore.save(
