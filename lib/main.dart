@@ -22,10 +22,13 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.auth});
+  const MyApp({super.key, required this.auth, this.progressFor});
 
   /// Giriş servisi. Testlerde sahte bir servis verilir.
   final AuthService auth;
+
+  /// Oturum açan kullanıcının ilerleme deposu; verilmezse telefonda kalır.
+  final ProgressFor? progressFor;
 
   @override
   Widget build(BuildContext context) => AuthScope(
@@ -34,7 +37,7 @@ class MyApp extends StatelessWidget {
       title: 'Yapboz',
       debugShowCheckedModeBanner: false,
       theme: appTheme,
-      home: AuthGate(auth: auth),
+      home: AuthGate(auth: auth, progressFor: progressFor),
     ),
   );
 }
