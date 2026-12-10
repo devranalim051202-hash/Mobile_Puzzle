@@ -57,7 +57,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Future<void> _start() async {
     final image = await PuzzleImages.load(widget.puzzle);
-    final progress = await ProgressStore.load(widget.puzzle.id);
+    PuzzleProgress progress;
+    try {
+      progress = await ProgressStore.load(widget.puzzle.id);
+    } catch (_) {
+      // Kayıt okunamazsa oyun baştan açılır; ekran yükleniyorda kalmaz.
+      progress = const PuzzleProgress();
+    }
     if (!mounted) return;
     setState(() {
       _image = image;
@@ -179,10 +185,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     // Beklenmez: Firestore çevrimdışıyken yazma sunucuya ulaşınca biter,
     // ama yerel önbelleğe hemen yazılır. Tebrik penceresi bunu beklememeli.
     unawaited(
-      _writeProgress(() async {
-        await repository.markCompleted(id);
-        await repository.reset(id);
-      }),
+      // İki yazma birlikte başlar ki çevrimdışıyken sıfırlama da önbelleğe
+      // hemen işlensin ("Tekrar oyna" eski parçaları görmesin).
+      _writeProgress(
+        () => Future.wait([repository.markCompleted(id), repository.reset(id)]),
+      ),
     );
     await _showWinDialog();
   }
