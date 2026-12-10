@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -28,11 +29,23 @@ class PuzzleImages {
   static Future<ui.Image> thumbnail(PuzzleInfo puzzle) =>
       _thumbnails.putIfAbsent(puzzle.id, () => _load(puzzle, 240));
 
+  /// Silinen kişisel yapbozun önbellekteki resimlerini bırakır.
+  static void forget(String id) {
+    _thumbnails.remove(id);
+    if (_lastId == id) {
+      _lastId = null;
+      _last = null;
+    }
+  }
+
   static Future<ui.Image> _load(PuzzleInfo puzzle, int targetWidth) async {
     try {
-      final data = await rootBundle.load(puzzle.imageAsset);
+      final path = puzzle.imagePath;
+      final bytes = path != null
+          ? await File(path).readAsBytes()
+          : (await rootBundle.load(puzzle.imageAsset)).buffer.asUint8List();
       final codec = await ui.instantiateImageCodec(
-        data.buffer.asUint8List(),
+        bytes,
         targetWidth: targetWidth,
       );
       return (await codec.getNextFrame()).image;

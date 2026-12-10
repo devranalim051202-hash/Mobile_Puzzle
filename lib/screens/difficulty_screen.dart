@@ -4,6 +4,7 @@ import '../models/catalog.dart';
 import '../services/audio.dart';
 import '../theme.dart';
 import 'puzzle_list_screen.dart';
+import 'my_puzzles_screen.dart';
 
 class DifficultyScreen extends StatelessWidget {
   const DifficultyScreen({super.key});
@@ -48,6 +49,13 @@ class DifficultyScreen extends StatelessWidget {
               ),
             ),
           ),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.photo_library_outlined),
+          label: const Text('Yapbozlarım'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MyPuzzlesScreen()),
+          ),
+        ),
       ],
     ),
   );
