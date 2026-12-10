@@ -2,7 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
-import 'screens/home_screen.dart';
+import 'screens/auth_gate.dart';
 import 'services/audio.dart';
 import 'services/auth.dart';
 import 'theme.dart';
@@ -22,17 +22,20 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.auth});
+  const MyApp({super.key, required this.auth});
 
   /// Giriş servisi. Testlerde sahte bir servis verilir.
-  final AuthService? auth;
+  final AuthService auth;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Yapboz',
-    debugShowCheckedModeBanner: false,
-    theme: appTheme,
-    home: const HomeScreen(),
+  Widget build(BuildContext context) => AuthScope(
+    auth: auth,
+    child: MaterialApp(
+      title: 'Yapboz',
+      debugShowCheckedModeBanner: false,
+      theme: appTheme,
+      home: AuthGate(auth: auth),
+    ),
   );
 }
 
