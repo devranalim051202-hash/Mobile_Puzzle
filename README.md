@@ -38,7 +38,7 @@ yazıldı, Android emülatöründe denendi.
 - **Ses ve ayarlar:** müzik ve ses efektleri ayrı ayrı açılıp kapatılır, ses düzeyi ayarlanır.
 - **Fotoğraf kaynakları:** her fotoğrafın sahibi ve lisansı uygulama içinde ve [CREDITS.md](CREDITS.md) dosyasında.
 - **Tasarım:** tüm ekranlar giriş görseliyle uyumlu koyu ve sıcak temada.
-- **Testler:** 13 test geçiyor, `flutter analyze` temiz.
+- **Testler:** 13 birim/widget testi ve 5 uçtan uca entegrasyon testi geçiyor, `flutter analyze` temiz.
 
 ### Henüz yapılmayanlar / doğrulanmayanlar
 
@@ -52,9 +52,21 @@ yazıldı, Android emülatöründe denendi.
 
 ```bash
 flutter pub get
-flutter run            # bağlı telefon ya da emülatör
-flutter test           # testler
+flutter run                        # bağlı telefon ya da emülatör
+flutter test                       # birim ve widget testleri
+flutter test integration_test      # emülatör ya da bağlı cihazda uçtan uca testler
 ```
+
+### Testler
+
+- **Birim ve widget testleri:** `flutter test` komutuyla ek cihaz gerektirmeden çalıştırılır.
+- **Entegrasyon (uçtan uca) testleri:** `integration_test/app_test.dart` dosyasındaki senaryolar (zorluk seçimi, yapboza başlama, ilerlemeyi kaydetme, devam etme ve ayarlar) çalışan bir Android emülatörü veya USB ile bağlı bir cihaz üzerinde şu komutla çalıştırılır:
+
+```bash
+flutter test integration_test
+```
+
+Birden fazla cihaz bağlıysa hedef cihaz kimliğini `-d <device_id>` ile belirtebilirsiniz (`flutter devices` ile listelenebilir).
 
 ## Proje yapısı
 
