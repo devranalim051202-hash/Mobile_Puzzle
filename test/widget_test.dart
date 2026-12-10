@@ -62,6 +62,32 @@ void main() {
     });
   }
 
+  testWidgets('Locked puzzle does not open until previous is done', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.tap(find.text('Oyna'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kolay'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kilitli'), findsNWidgets(4));
+    await tester.tap(find.text('Santorini'));
+    await tester.pump();
+    expect(find.text('Önce Kapadokya yapbozunu bitir.'), findsOneWidget);
+    expect(find.byType(GameScreen), findsNothing);
+
+    await ProgressStore.markCompleted('kapadokya');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kolay'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kilitli'), findsNWidgets(3));
+    await tester.tap(find.text('Santorini'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(GameScreen), findsOneWidget);
+  });
+
   testWidgets('Progress refreshes after returning from game', (tester) async {
     await ProgressStore.save(
       'kapadokya',
