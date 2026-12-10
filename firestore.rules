@@ -10,6 +10,20 @@ service cloud.firestore {
       // Silme kapalı: "tamamlandı" bilgisi bölüm kilitleri için gerekli.
       allow delete: if false;
     }
+    match /users/{uid}/puzzles/{puzzleId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id', 'title', 'pieces', 'imageFile', 'createdAt'])
+        && request.resource.data.id is string
+        && request.resource.data.id == puzzleId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.pieces in [32, 100, 500]
+        && request.resource.data.imageFile is string
+        && request.resource.data.createdAt is int;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
